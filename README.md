@@ -8,16 +8,18 @@ MJPEG Class for TFT LCDs Arduino/STM32/ESP32
 - Original GIF  Decoder : https://github.com/bitbank2/AnimatedGIF
 - include this .h file in the main code to use the class
 
-### Problem
+# Fix: Prevent memory leak in MjpegClass::setup() on ESP32
+
+## Problem
 Currently, `MjpegClass::setup()` allocates `_read_buf` with `malloc(READ_BUFFER_SIZE)` every time it is called, but never frees the previously allocated memory.
 On ESP32 this causes a gradual heap leak (~1 KB per restart). After ~200 video restarts the device runs out of memory and crashes.
 
-### Changes
+## Changes
 - Added cleanup in `setup()` to free `_read_buf` before allocating a new buffer.
 - Added a destructor `~MjpegClass()` to ensure `_read_buf` is released when the object is destroyed.
 - Changed return value of `setup()` to `(_read_buf != nullptr)` so allocation failures are reported properly.
 
-### Code Excerpt
+## Code Excerpt
 ```cpp
 // in setup():
 if (_read_buf) {
