@@ -32,9 +32,16 @@ public:
     _heightLimit = heightLimit;
     _inputindex = 0;
 
+    // --- New Start ---
+    if (_read_buf) {
+      free(_read_buf);
+      _read_buf = nullptr;
+    }
+
     _read_buf = (uint8_t *)malloc(READ_BUFFER_SIZE);
 
-    return true;
+    return (_read_buf != nullptr);
+    // --- New End ---
   }
 
   bool readMjpegBuf()
@@ -176,6 +183,15 @@ public:
     return true;
   }
 
+  // --- New: Destructor Start ---
+  ~MjpegClass() {
+    if (_read_buf) {
+      free(_read_buf);
+      _read_buf = nullptr;
+    }
+  }
+// --- New: Destructor Start ---
+
 private:
   Stream *_input;
   uint8_t *_mjpeg_buf;
@@ -198,3 +214,4 @@ private:
 };
 
 #endif // _MJPEGCLASS_H_
+
